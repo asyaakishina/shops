@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Where to Go? — Куда идти?</title>
+  <style>
+    body {
+      font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #ffecd2, #fcb69f, #a8edea, #d299f4);
+      background-size: 600% 600%;
+      animation: gradient 18s ease infinite;
+      padding: 20px;
+      margin: 0;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #fff;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+      margin-bottom: 10px;
+    }
+
+    p.intro {
+      font-size: 18px;
+      color: #fff;
+      max-width: 600px;
+      margin: 0 auto 20px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 20px;
+      padding: 25px;
+      margin: 20px auto;
+      max-width: 600px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .situation {
+      font-size: 20px;
+      font-weight: bold;
+      color: #444;
+      margin: 15px 0;
+      padding: 15px;
+      background: #f0f8ff;
+      border-radius: 15px;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    button.opt {
+      padding: 14px 18px;
+      font-size: 17px;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      background: white;
+      color: #555;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      transition: all 0.2s;
+    }
+
+    button.opt:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+
+    #feedback {
+      font-size: 22px;
+      font-weight: bold;
+      min-height: 30px;
+      margin: 15px 0;
+      color: #fff;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    }
+
+    #progress {
+      font-size: 18px;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .back-btn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 50px;
+      background: rgba(255,255,255,0.3);
+      color: white;
+      cursor: pointer;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .correct { animation: pop 0.6s; }
+  </style>
+</head>
+<body>
+
+  <h1>🛍️ Where to Go?</h1>
+  <p class="intro">Прочитай ситуацию и выбери, куда нужно идти!</p>
+
+  <div class="card">
+    <div id="progress">Задание 1 из 12</div>
+    <div class="situation" id="situation"></div>
+    <div class="options" id="options"></div>
+    <div id="feedback"></div>
+    <button class="back-btn" onclick="location.reload()">Начать сначала</button>
+  </div>
+
+  <script>
+    // Все магазины: английское название → русский перевод
+    const shops = [
+      { en: "newsagent's", ru: "газетный киоск" },
+      { en: "florist's", ru: "цветочный магазин" },
+      { en: "shoe shop", ru: "обувной магазин" },
+      { en: "hair dresser's", ru: "парикмахерская" },
+      { en: "post office", ru: "почта" },
+      { en: "fishmonger's", ru: "рыбный магазин" },
+      { en: "bakery", ru: "пекарня" },
+      { en: "jeweller's", ru: "ювелирный магазин" },
+      { en: "chemist's", ru: "аптека" },
+      { en: "butcher's", ru: "мясная лавка" },
+      { en: "clothes shop", ru: "магазин одежды" },
+      { en: "optician's", ru: "оптика" }
+    ];
+
+    // Ситуации: предложение на английском + русский перевод (для понимания)
+    const situations = [
+      { situation_en: "I want to buy a newspaper.", situation_ru: "Я хочу купить газету.", shop: "newsagent's" },
+      { situation_en: "I need to buy some flowers for my mom.", situation_ru: "Мне нужно купить цветы для мамы.", shop: "florist's" },
+      { situation_en: "My shoes are too small. I need new ones.", situation_ru: "Мои туфли слишком малы. Нужны новые.", shop: "shoe shop" },
+      { situation_en: "I want to cut my hair.", situation_ru: "Я хочу подстричься.", shop: "hair dresser's" },
+      { situation_en: "I need to send a letter.", situation_ru: "Мне нужно отправить письмо.", shop: "post office" },
+      { situation_en: "I want to buy some fresh fish.", situation_ru: "Я хочу купить свежую рыбу.", shop: "fishmonger's" },
+      { situation_en: "I love fresh bread. Where can I buy it?", situation_ru: "Я люблю свежий хлеб. Где его купить?", shop: "bakery" },
+      { situation_en: "I want to buy a gold ring.", situation_ru: "Я хочу купить золотое кольцо.", shop: "jeweller's" },
+      { situation_en: "I have a headache. I need medicine.", situation_ru: "У меня головная боль. Нужны лекарства.", shop: "chemist's" },
+      { situation_en: "I want to make a barbecue. I need meat.", situation_ru: "Я хочу сделать барбекю. Нужно мясо.", shop: "butcher's" },
+      { situation_en: "I need a new jacket.", situation_ru: "Мне нужна новая куртка.", shop: "clothes shop" },
+      { situation_en: "I can't see well. I need new glasses.", situation_ru: "Я плохо вижу. Нужны очки.", shop: "optician's" }
+    ];
+
+    // Перемешать массив
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    let currentIndex = 0;
+    let score = 0;
+
+    const situationEl = document.getElementById("situation");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const progressEl = document.getElementById("progress");
+
+    // Создать 4 варианта ответа
+    function generateOptions(correctShop) {
+      let options = [correctShop];
+      while (options.length < 4) {
+        const random = shops[Math.floor(Math.random() * shops.length)].en;
+        if (!options.includes(random)) options.push(random);
+      }
+      return shuffle(options);
+    }
+
+    // Загрузить задание
+    function loadTask() {
+      if (currentIndex >= situations.length) {
+        endGame();
+        return;
+      }
+
+      const task = situations[currentIndex];
+      const correctShop = task.shop;
+
+      situationEl.innerHTML = `
+        <strong>${task.situation_en}</strong><br>
+        <small style="color: #666; font-weight: normal;">(${task.situation_ru})</small>
+      `;
+
+      progressEl.textContent = `Задание ${currentIndex + 1} из 12`;
+
+      optionsEl.innerHTML = "";
+      const options = generateOptions(correctShop);
+
+      options.forEach(shopName => {
+        const btn = document.createElement("button");
+        btn.classList.add("opt");
+        btn.textContent = shopName;
+        btn.addEventListener("click", () => checkAnswer(shopName, correctShop));
+        optionsEl.appendChild(btn);
+      });
+
+      feedbackEl.textContent = "";
+    }
+
+    // Проверить ответ
+    function checkAnswer(selected, correct) {
+      const buttons = document.querySelectorAll(".opt");
+      buttons.forEach(b => b.disabled = true);
+
+      if (selected === correct) {
+        feedbackEl.textContent = "Правильно! 🎉";
+        feedbackEl.classList.add("correct");
+        setTimeout(() => feedbackEl.classList.remove("correct"), 600);
+        score++;
+      } else {
+        const correctRu = shops.find(s => s.en === correct).ru;
+        feedbackEl.textContent = `Нет! Нужно в: ${correctRu}`;
+      }
+
+      setTimeout(() => {
+        currentIndex++;
+        loadTask();
+      }, 1500);
+    }
+
+    // Конец игры
+    function endGame() {
+      situationEl.textContent = "🎉 Поздравляю!";
+      optionsEl.innerHTML = "";
+      feedbackEl.textContent = "Ты выучил все магазины! Теперь ты знаешь, куда идти! 🌟";
+      progressEl.textContent = "Игра завершена!";
+      confetti();
+    }
+
+    // Конфетти
+    function confetti() {
+      for (let i = 0; i < 70; i++) {
+        const c = document.createElement("div");
+        c.style.position = "fixed";
+        c.style.width = Math.random() * 12 + 6 + "px";
+        c.style.height = Math.random() * 12 + 6 + "px";
+        c.style.backgroundColor = ["#e74c3c", "#3498db", "#2ecc71", "#f1c40f", "#9b59b6"][Math.floor(Math.random() * 5)];
+        c.style.borderRadius = Math.random() > 0.5 ? "50%" : "0";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.top = "-10px";
+        c.style.opacity = 1;
+        c.style.pointerEvents = "none";
+        c.style.zIndex = "1000";
+        document.body.appendChild(c);
+
+        const dur = Math.random() * 3 + 2;
+        const delay = Math.random() * 1;
+
+        c.animate([
+          { transform: "translateY(0) rotate(0)", opacity: 1 },
+          { transform: `translateY(100vh) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+        ], { duration: dur * 1000, delay: delay * 1000, fill: "forwards" });
+
+        setTimeout(() => c.remove(), (dur + delay) * 1000 + 100);
+      }
+    }
+
+    // Начало
+    loadTask();
+  </script>
+</body>
+</html>
